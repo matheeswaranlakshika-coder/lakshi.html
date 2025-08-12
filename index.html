@@ -1,14 +1,205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>my own website</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>English MCQ Quiz Game</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    text-align: center;
+    padding: 20px;
+  }
+  #questionBox {
+    font-size: 1.6rem;
+    margin: 20px auto;
+    max-width: 600px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+  .option {
+    display: block;
+    background: #e0e7ff;
+    margin: 10px auto;
+    padding: 12px;
+    max-width: 400px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    border: 2px solid transparent;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .option:hover {
+    background: #c7d2fe;
+  }
+  .option.correct {
+    background: #4ade80;
+    border-color: #22c55e;
+    color: white;
+  }
+  .option.wrong {
+    background: #f87171;
+    border-color: #ef4444;
+    color: white;
+  }
+  #score {
+    font-weight: bold;
+    margin-top: 20px;
+    font-size: 1.3rem;
+  }
+  #message {
+    margin-top: 15px;
+    font-weight: 600;
+    min-height: 28px;
+  }
+  #nextBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    border: none;
+    background: #007acc;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    display: none;
+  }
+</style>
 </head>
 <body>
-  <h1>lawyer</h1> 
-  <h1>new</h1> 
-  <img width="200px" src="dp.jpg" alt="">
-  <p>my dream text</p>
+
+<h1>English MCQ Quiz Game</h1>
+
+<div id="questionBox">Loading question...</div>
+
+<div id="optionsContainer"></div>
+
+<button id="nextBtn">Next Question</button>
+
+<div id="message"></div>
+<div id="score">Score: 0</div>
+
+<script>
+  // Quiz questions with 4 options and correct answer key
+  const quiz = [
+    {
+      question: "What is the plural form of 'mouse'?",
+      options: ["mouses", "mice", "mouse", "meese"],
+      answer: "mice"
+    },
+    {
+      question: "Fill in the blank: She ___ to school every day.",
+      options: ["go", "going", "goes", "gone"],
+      answer: "goes"
+    },
+    {
+      question: "What is the past tense of 'run'?",
+      options: ["ran", "runed", "running", "runned"],
+      answer: "ran"
+    },
+    {
+      question: "What is the opposite of 'hot'?",
+      options: ["cold", "warm", "cool", "heat"],
+      answer: "cold"
+    },
+    {
+      question: "Choose the correct article: ___ apple.",
+      options: ["a", "an", "the", "none"],
+      answer: "an"
+    },
+    {
+      question: "What is the synonym of 'happy'?",
+      options: ["sad", "joyful", "angry", "mad"],
+      answer: "joyful"
+    },
+    {
+      question: "Fill in the blank: I have ___ book.",
+      options: ["a", "an", "the", "some"],
+      answer: "a"
+    },
+    {
+      question: "What is the comparative form of 'good'?",
+      options: ["gooder", "best", "better", "more good"],
+      answer: "better"
+    },
+    {
+      question: "What is the correct plural form of 'child'?",
+      options: ["childs", "children", "childes", "child"],
+      answer: "children"
+    },
+    {
+      question: "What is the meaning of 'fast'?",
+      options: ["slow", "quick", "lazy", "late"],
+      answer: "quick"
+    },
+  ];
+
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const questionBox = document.getElementById('questionBox');
+  const optionsContainer = document.getElementById('optionsContainer');
+  const message = document.getElementById('message');
+  const scoreDisplay = document.getElementById('score');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function loadQuestion() {
+    answered = false;
+    message.textContent = '';
+    nextBtn.style.display = 'none';
+    questionBox.textContent = quiz[currentIndex].question;
+
+    optionsContainer.innerHTML = '';
+    quiz[currentIndex].options.forEach(option => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = option;
+      btn.onclick = () => selectOption(btn, option);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectOption(btn, selectedOption) {
+    if (answered) return; // Prevent multiple clicks
+    answered = true;
+
+    const correctAnswer = quiz[currentIndex].answer;
+
+    if (selectedOption === correctAnswer) {
+      btn.classList.add('correct');
+      message.textContent = 'சரி! +10 புள்ளிகள்';
+      score += 10;
+      scoreDisplay.textContent = 'Score: ' + score;
+    } else {
+      btn.classList.add('wrong');
+      message.textContent = `தவறு! சரியான பதில்: "${correctAnswer}"`;
+      // Mark correct option green
+      Array.from(optionsContainer.children).forEach(button => {
+        if (button.textContent === correctAnswer) {
+          button.classList.add('correct');
+        }
+      });
+    }
+    nextBtn.style.display = 'inline-block';
+  }
+
+  nextBtn.onclick = () => {
+    currentIndex++;
+    if (currentIndex >= quiz.length) {
+      questionBox.textContent = "Quiz முடிந்துவிட்டது! உங்கள் இறுதி score: " + score;
+      optionsContainer.innerHTML = '';
+      nextBtn.style.display = 'none';
+      message.textContent = '';
+    } else {
+      loadQuestion();
+    }
+  };
+
+  loadQuestion();
+</script>
+
 </body>
 </html>
